@@ -1,5 +1,5 @@
 <resources>
-    <string name="AppName" translatable="false">OrcaSlicer Mobile</string>
+    <string name="AppName" translatable="false">FlashForge Farm</string>
     <string name="SlotBed">Preview</string>
     <string name="SlotPrintConfig">Print</string>
     <string name="SlotPrintConfigTooltip">Print profile</string>
@@ -271,4 +271,15 @@
     <string name="CloudSyncConflictChooseLocal">Keep local profiles</string>
     <string name="Yes">Yes</string>
     <string name="No">No</string>
+    <string name="SlotFleet">Fleet &amp; Queue</string>
+    <string name="SlotFleetTooltip">Manage your printers and print queue</string>
+    <string name="FleetAddPrinter">Add Printer</string>
+    <string name="FleetPrinterIP">Printer IP/URL</string>
+    <string name="FleetPrinterName">Printer Name</string>
+    <string name="FleetNozzleSize">Nozzle Size (mm)</string>
+    <string name="FleetFilamentType">Filament Type (e.g. PLA)</string>
+    <string name="FleetFilamentColor">Filament Color (e.g. Red)</string>
+    <string name="FleetLANModeNote">Note: Please ensure LAN Mode is enabled on the printer\'s touchscreen.</string>
+
+    <string name="MenuSliceEnqueuePrint">Add to Print Queue</string>
 </resources>

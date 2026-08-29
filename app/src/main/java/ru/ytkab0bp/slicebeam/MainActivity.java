@@ -107,6 +107,8 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        startService(new android.content.Intent(this, ru.ytkab0bp.slicebeam.api.AutoDispatchService.class));
+
         super.onCreate(savedInstanceState);
         if (Prefs.getPrefs().contains("crash")) {
             startActivity(new Intent(this, SafeStartActivity.class));

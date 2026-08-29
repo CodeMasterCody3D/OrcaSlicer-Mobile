@@ -14,6 +14,15 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
+import ru.ytkab0bp.slicebeam.utils.PrintQueueManager;
+import ru.ytkab0bp.slicebeam.utils.PrinterFleetManager;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.app.AlertDialog;
+import android.text.InputType;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.IOException;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -130,12 +139,66 @@ public class SliceMenu extends ListBedMenu {
         if (type == null) type = "octoprint";
         String host = obj.get("print_host");
         String apiKey = obj.get("printhost_apikey");
-        if (SUPPORTED_SEND.contains(type) && !TextUtils.isEmpty(host)) {
-            String finalType = type;
-            items.add(new BedMenuItem(R.string.MenuSliceSendToPrinter, R.drawable.send_outline_28).onClick(v -> upload(finalType, host, apiKey, false)));
-            items.add(new BedMenuItem(R.string.MenuSliceSendToPrinterAndPrint, R.drawable.send_28).onClick(v -> upload(finalType, host, apiKey, true)));
-        }
+        items.add(new BedMenuItem(R.string.MenuSliceEnqueuePrint, R.drawable.send_28).onClick(v -> enqueuePrint()));
         return items;
+    }
+
+
+    private void enqueuePrint() {
+        android.content.Context ctx = fragment.getContext();
+        AlertDialog.Builder builder = new AlertDialog.Builder(ctx);
+        builder.setTitle(R.string.MenuSliceEnqueuePrint);
+
+        LinearLayout layout = new LinearLayout(ctx);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(ViewUtils.dp(20), ViewUtils.dp(20), ViewUtils.dp(20), ViewUtils.dp(20));
+
+        final EditText nozzleInput = new EditText(ctx);
+        nozzleInput.setHint(R.string.FleetNozzleSize);
+        nozzleInput.setText("0.4");
+        layout.addView(nozzleInput);
+
+        final EditText typeInput = new EditText(ctx);
+        typeInput.setHint(R.string.FleetFilamentType);
+        typeInput.setText("PLA");
+        layout.addView(typeInput);
+
+        final EditText colorInput = new EditText(ctx);
+        colorInput.setHint(R.string.FleetFilamentColor);
+        layout.addView(colorInput);
+
+        builder.setView(layout);
+
+        builder.setPositiveButton("Add to Queue", (dialog, which) -> {
+            String gcodePath = fragment.getContext().getFilesDir().getAbsolutePath() + "/" + System.currentTimeMillis() + "_queue.gcode";
+
+            try {
+                FileInputStream fis = new FileInputStream(BedFragment.getTempGCodePath());
+                FileOutputStream fos = new FileOutputStream(gcodePath);
+                byte[] buffer = new byte[1024];
+                int read;
+                while ((read = fis.read(buffer)) != -1) {
+                    fos.write(buffer, 0, read);
+                }
+                fis.close();
+                fos.close();
+
+                PrintQueueManager.QueueItem item = new PrintQueueManager.QueueItem(
+                    String.valueOf(System.currentTimeMillis()),
+                    gcodePath,
+                    nozzleInput.getText().toString(),
+                    typeInput.getText().toString(),
+                    colorInput.getText().toString()
+                );
+                PrintQueueManager.enqueueJob(item);
+                SliceBeam.EVENT_BUS.fireEvent(new NeedSnackbarEvent(SnackbarsLayout.Type.DONE, R.string.MenuSliceSendToPrinterOK));
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        });
+        builder.setNegativeButton("Cancel", (dialog, which) -> dialog.cancel());
+
+        builder.show();
     }
 
     private void upload(String type, String host, String apiKey, boolean print) {

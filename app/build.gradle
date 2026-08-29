@@ -3,14 +3,14 @@ plugins {
 }
 
 def commit = getGitCommitHash(file('.'))
-def usePrebuiltNative = (project.findProperty("usePrebuiltNative") ?: "false").toString().toBoolean()
+def usePrebuiltNative = true
 
 android {
     namespace 'ru.ytkab0bp.slicebeam'
     compileSdk 35
 
     defaultConfig {
-        applicationId "com.codemastercody3d.orcaslicermobile"
+        applicationId "com.flashforge.farm"
         minSdk 21
         targetSdk 35
         versionCode 4
